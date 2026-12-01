@@ -10,6 +10,7 @@
 #include <iphlpapi.h>
 #include <stdio.h>
 #include "PacketHeader.h"
+#include "DxLib.h"
 
 #pragma comment(lib, "Ws2_32.lib")
 
@@ -20,6 +21,7 @@ public:
 	~NetWorkManager();	// デストラクタ
 	bool SuccessInit() const;	// 初期化に成功したかどうかを返す
 	bool ConnectServer();	// サーバーと接続する
+	bool CanRecv();	// 受信データがあるか返す
 	template<typename T>
 	bool SendPacket(const T& packet)	// クライアントにデータを送信する
 	{
@@ -56,12 +58,12 @@ public:
 		PacketHeader header;
 		if (RecvHeader(header) == false) return false;
 
-		printf("ヘッダの受信成功\n");
+		printfDx("ヘッダの受信成功\n");
 
 		// 正しいパケットか調べる
 		if (header.id != T::ID)
 		{
-			printf("異なるパケットIDを受信した\n");
+			printfDx("異なるパケットIDを受信した\n");
 			return false;
 		}
 
@@ -88,12 +90,12 @@ public:
 			}
 			if (iResult == 0)
 			{
-				printf("接続切断\n");
+				printfDx("接続切断\n");
 				return false;
 			}
 
 			totalRecv += iResult;
-			printf("受信したデータサイズ %d 中 %d\n", size, totalRecv);
+			printfDx("受信したデータサイズ %d 中 %d\n", size, totalRecv);
 		}
 
 		return true;

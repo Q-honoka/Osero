@@ -89,6 +89,30 @@ bool NetWorkManager::ConnectServer()
 }
 
 /// <summary>
+/// 受信できるかどうかを返す
+/// </summary>
+/// <returns>受信できる場合は true を返す</returns>
+bool NetWorkManager::CanRecv()
+{
+	fd_set readfds;
+	FD_ZERO(&readfds);
+	FD_SET(connectSocket, &readfds);
+
+	timeval timeout;
+	timeout.tv_sec = 0;
+	timeout.tv_usec = 0;
+
+	int result = select(
+		0,
+		&readfds,
+		nullptr,
+		nullptr,
+		&timeout);
+
+	return result == 1;
+}
+
+/// <summary>
 /// ヘッダを受信する
 /// </summary>
 /// <param name="h">ヘッダ</param>

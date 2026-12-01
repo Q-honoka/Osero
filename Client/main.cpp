@@ -71,20 +71,24 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 	bool isEnd = false;
 	ClientRoll currentTurn = packet.turnPlayer;
 	int pos = 0;
-	while (isEnd == false)
+	bool isSend = false;
+	ClientRoll nextTurn = packet.turnPlayer;
+	while (isEnd == false && ProcessMessage() == 0)
 	{
 		gameManager.Update(packet.board);
 
 		// クリックされた位置を記録する
-		if ((GetMouseInput() & MOUSE_INPUT_LEFT) != 0)
+		bool prev = false;
+		if ((GetMouseInput() & MOUSE_INPUT_LEFT) != 0 && !prev)
 		{
+			prev = true;
 			pos = gameManager.GetBoardPosition();
 
 			// 盤外でなければ、サーバーに送信する
 			if (pos != -1)
 			{
 				// ターンプレイヤーの場合、位置を送信する
-				if (currentTurn == packet.roll)
+				if (currentTurn == packet.roll && !isSend)
 				{
 					PlayerPacket playerPacket =
 					{
@@ -101,25 +105,42 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 					else
 					{
 						printfDx("サーバーへの送信成功\n");
+						isSend = true;
 					}
 				}
 			}
 		}
 
-		//// 結果の送信を待つ
-		//ServerPacket serverPacket;
-		//if (netWorkManager.RecvPacket(serverPacket) == false)
-		//{
-		//	printfDx("サーバーからの受信失敗\n");
-		//	isEnd = true;
-		//}
-		//else
-		//{
-		//	currentTurn = serverPacket.turnPlayer;
-		//	printfDx("現在のターン：%s\n", currentTurn == ClientRoll::FIRST ? "先手" : "後手");
-		//}
+
+		// 結果の送信を待つ
+		if (netWorkManager.CanRecv())
+		{
+			ServerPacket serverPacket;
+			if (netWorkManager.RecvPacket(serverPacket) == false)
+			{
+				printfDx("サーバーからの受信失敗\n");
+				isEnd = true;
+			}
+			else
+			{
+				nextTurn = serverPacket.turnPlayer;
+				printfDx("現在のターン：%s\n", currentTurn == ClientRoll::FIRST ? "先手" : "後手");
+				if (nextTurn == currentTurn)
+				{
+					isSend = false;
+				}
+				else
+				{
+					currentTurn = nextTurn;
+				}
+			}
+		}
+
+		ClearDrawScreen();
 
 		gameManager.Draw();
+
+		ScreenFlip();
 	}
 
 	DxLib_End();

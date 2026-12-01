@@ -37,8 +37,6 @@ void GameManager::Update(char b[])
 /// </summary>
 void GameManager::Draw() const
 {
-	ClearDrawScreen();
-
 	DrawGraph(0, 0, boardHandle, TRUE);
 
 	// コマの描画
@@ -68,8 +66,6 @@ void GameManager::Draw() const
 			DrawRotaGraph(x, y, 1, 0, hdl, TRUE, FALSE);
 		}
 	}
-
-	ScreenFlip();
 }
 
 /// <summary>

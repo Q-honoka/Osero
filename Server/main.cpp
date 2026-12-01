@@ -48,15 +48,15 @@ int main()
 		return 1;
 	}
 
-	char initBoard[BOARD_SIZE * BOARD_SIZE + 1];
-	gameManager.GetBoard(initBoard);
+	char board[BOARD_SIZE * BOARD_SIZE + 1];
+	gameManager.GetBoard(board);
 	InitPacket packet = {
 		{PacketID::READY,
 		sizeof(InitPacket)},
 		ClientRoll::FIRST,
 		ClientRoll::FIRST,
 	};
-	memcpy(packet.board, initBoard, BOARD_SIZE * BOARD_SIZE + 1);
+	memcpy(packet.board, board, BOARD_SIZE * BOARD_SIZE + 1);
 
 	if (netWorkManager.SendPacket(0, packet) == false)
 	{
@@ -76,6 +76,7 @@ int main()
 	bool isEnd = false;
 	ClientRoll current = ClientRoll::FIRST;
 	int count = 0;
+	bool isNextTurn = false;
 	while (isEnd == false && count != 10)
 	{
 		// クライアントからデータ取得
@@ -95,6 +96,7 @@ int main()
 		if (gameManager.CheckLegalMove(pos, isFirst))
 		{
 			gameManager.Update(pos, isFirst);
+			isNextTurn = true;
 		}
 		
 		// ゲームが終了しているか調べる
@@ -103,10 +105,12 @@ int main()
 			printf("ゲーム終了\n");
 			isEnd = true;
 		}
-		else
+		
+		if(isNextTurn)
 		{
 			// 手番を交代する
 			current = (current == ClientRoll::FIRST) ? ClientRoll::SECOND : ClientRoll::FIRST;
+			isNextTurn = false;
 		}
 
 		// 結果をクライアントに送信
@@ -115,8 +119,9 @@ int main()
 			{PacketID::PLAYING,
 			sizeof(ServerPacket)},
 			current,
-			{0}
 		};
+		gameManager.GetBoard(board);
+		memcpy(serverPacket.board, board, BOARD_SIZE * BOARD_SIZE + 1);
 
 		if (netWorkManager.SendPacket(0, serverPacket) == false)
 		{
@@ -129,6 +134,7 @@ int main()
 			isEnd = true;
 		}
 
+		printf("クライアントに送信\n");
 		count++;
 	}
 
