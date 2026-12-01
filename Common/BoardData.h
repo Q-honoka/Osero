@@ -10,6 +10,3 @@ enum class BOARD_STATE : char
 
 // 盤面のサイズ
 constexpr int BOARD_SIZE = 8;
-
-// ボードの状態
-extern char board[BOARD_SIZE * BOARD_SIZE];

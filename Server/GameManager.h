@@ -28,6 +28,7 @@ public:
 	bool CheckLegalMove(const int num, const bool isFirst);	// 合法手か調べる
 	void Update(const int num, const bool isFirst);	// 更新処理
 	bool IsGameEnd() const;	// ゲームが終了したか返す
+	void GetBoard(char board[]);	// 盤面を返す
 
 private:
 	void ResetBoard();	// 盤面のリセット
@@ -49,5 +50,6 @@ private:
 	const int HEAL_AMOUNT = 10;	// 角にコマを置いた場合の回復量
 
 	char reversePositions[BOARD_SIZE * BOARD_SIZE];	// 反転できるコマの位置
+	char board[BOARD_SIZE * BOARD_SIZE];	// 盤面の状態
 	BattleData battleData[2];	// 戦闘に使用する値
 };

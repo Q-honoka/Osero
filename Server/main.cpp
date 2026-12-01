@@ -48,13 +48,15 @@ int main()
 		return 1;
 	}
 
+	char initBoard[BOARD_SIZE * BOARD_SIZE + 1];
+	gameManager.GetBoard(initBoard);
 	InitPacket packet = {
 		{PacketID::READY,
 		sizeof(InitPacket)},
 		ClientRoll::FIRST,
 		ClientRoll::FIRST,
-		{0}
 	};
+	memcpy(packet.board, initBoard, BOARD_SIZE * BOARD_SIZE + 1);
 
 	if (netWorkManager.SendPacket(0, packet) == false)
 	{

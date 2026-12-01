@@ -1,17 +1,20 @@
 ﻿#include "GameManager.h"
 #include "WindowData.h"
+#include "BoardData.h"
 #include "DxLib.h"
 
-constexpr int BOARD_SIZE = 8;	// 盤面のサイズ
 constexpr int BOARD_WIDTH = WINDOW_WIDTH / 4 * 3;	// 盤面の幅
-constexpr int BOARD_HEIGHT = WINDOW_HEIGHT / 4 * 3;	// 盤面の高さ
+constexpr int BOARD_HEIGHT = BOARD_WIDTH;	// 盤面の高さ
+constexpr int BOARD_PIECE_SIZE = (BOARD_WIDTH / BOARD_SIZE) / 4 * 3;	// 盤面のマスの幅
 
 /// <summary>
 /// コンストラクタ
 /// </summary>
 GameManager::GameManager() :
-	BOARD_BACKGROUND_COLOR(GetColor(0,180,0)),
-	BOARD_LINE_COLOR(GetColor(0,0,0)),
+	BOARD_BACKGROUND_COLOR(GetColor(0, 180, 0)),
+	BOARD_LINE_COLOR(GetColor(0, 0, 0)),
+	BOARD_FIRST_PIECE_COLOR(GetColor(0, 0, 0)),
+	BOARD_SECOND_PIECE_COLOR(GetColor(255, 255, 255)),
 	successInit(false),
 	boardHandle(-1)
 {
@@ -19,10 +22,13 @@ GameManager::GameManager() :
 }
 
 /// <summary>
-/// 更新処理
+/// 更新
 /// </summary>
-void GameManager::Update()
+/// <param name="b">最新の盤面</param>
+void GameManager::Update(char b[])
 {
+	memcpy(board, b, BOARD_SIZE * BOARD_SIZE + 1);
+	board[BOARD_SIZE * BOARD_SIZE] = '\0';
 	GetMousePoint(&cursorX, &cursorY);
 }
 
@@ -34,6 +40,34 @@ void GameManager::Draw() const
 	ClearDrawScreen();
 
 	DrawGraph(0, 0, boardHandle, TRUE);
+
+	// コマの描画
+	int spaceSize = BOARD_WIDTH / BOARD_SIZE;
+	for (int i = 0; i < BOARD_SIZE; i++)
+	{
+		for (int j = 0; j < BOARD_SIZE; j++)
+		{
+			char current = board[BOARD_SIZE * i + j];
+			if (current == static_cast<char>(BOARD_STATE::BLANK))
+				continue;
+
+			int x = spaceSize * j + spaceSize / 2;
+			int y = spaceSize * i + spaceSize / 2;
+			int hdl = -1;
+			// 先手のコマを設置
+			if (current == static_cast<char>(BOARD_STATE::FIRST))
+			{
+				hdl = pieceHandle[0];
+			}
+			// 後手のコマを配置
+			if (current == static_cast<char>(BOARD_STATE::SECOND))
+			{
+				hdl = pieceHandle[1];
+			}
+			// 中心座標を使って描画する
+			DrawRotaGraph(x, y, 1, 0, hdl, TRUE, FALSE);
+		}
+	}
 
 	ScreenFlip();
 }
@@ -57,7 +91,7 @@ bool GameManager::SuccessInit() const
 int GameManager::GetBoardPosition() const
 {
 	int x = -1, y = -1;
-	
+
 	// Xの位置を調べる
 	for (int i = 0; i <= BOARD_SIZE; i++)
 	{
@@ -94,7 +128,7 @@ int GameManager::GetBoardPosition() const
 /// </summary>
 void GameManager::Initialize()
 {
-	successInit = MakeBoardGraphHandle();
+	successInit = MakeBoardGraphHandle() && MakePieceGraphHandle();
 }
 
 /// <summary>
@@ -116,5 +150,27 @@ bool GameManager::MakeBoardGraphHandle()
 	if (boardHandle == -1) return false;
 
 	GetDrawScreenGraph(0, 0, BOARD_WIDTH, BOARD_HEIGHT, boardHandle);
+	return true;
+}
+
+/// <summary>
+/// コマのグラフィックハンドルを作成する
+/// </summary>
+/// <returns>作成できた場合 true を返す</returns>
+bool GameManager::MakePieceGraphHandle()
+{
+	// 先手のコマの描画
+	ClearDrawScreen();
+	DrawCircle(BOARD_PIECE_SIZE / 2, BOARD_PIECE_SIZE / 2, BOARD_PIECE_SIZE / 2, BOARD_FIRST_PIECE_COLOR, TRUE);
+	pieceHandle[0] = MakeGraph(BOARD_PIECE_SIZE, BOARD_PIECE_SIZE);
+	GetDrawScreenGraph(0, 0, BOARD_PIECE_SIZE, BOARD_PIECE_SIZE, pieceHandle[0]);
+
+	// 後手のコマの描画
+	ClearDrawScreen();
+	DrawCircle(BOARD_PIECE_SIZE / 2, BOARD_PIECE_SIZE / 2, BOARD_PIECE_SIZE / 2, BOARD_SECOND_PIECE_COLOR, TRUE);
+	pieceHandle[1] = MakeGraph(BOARD_PIECE_SIZE, BOARD_PIECE_SIZE);
+	GetDrawScreenGraph(0, 0, BOARD_PIECE_SIZE, BOARD_PIECE_SIZE, pieceHandle[1]);
+
+	if (pieceHandle[0] == -1 || pieceHandle[1] == -1) return false;
 	return true;
 }

@@ -73,7 +73,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_  HINSTANCE hPrevInstance, 
 	int pos = 0;
 	while (isEnd == false)
 	{
-		gameManager.Update();
+		gameManager.Update(packet.board);
 
 		// クリックされた位置を記録する
 		if ((GetMouseInput() & MOUSE_INPUT_LEFT) != 0)

@@ -3,8 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 
-char board[BOARD_SIZE * BOARD_SIZE] = { };
-
 // 反転をチェックする方向を表す列挙型
 enum class CHECK_DIRECTION
 {
@@ -79,9 +77,10 @@ bool IsWithinBoard(int num, CHECK_DIRECTION direction)
 /// </summary>
 GameManager::GameManager() :
 	reversePositions({'0'}),
+	board({'0'}),
 	battleData({
-		{ 100, 0, 0 }, 
-		{ 100, 0, 0 }
+		{ 100, 0, 0, 0 }, 
+		{ 100, 0, 0, 0 }
 		})
 {
 	// 盤面をリセットする
@@ -394,4 +393,10 @@ int GameManager::GetEdgeCount(const bool isFirst) const
 	}
 
 	return edgeCount;
+}
+
+void GameManager::GetBoard(char b[])
+{
+	memcpy(b, board, 64);
+	b[65] = '\0';
 }
